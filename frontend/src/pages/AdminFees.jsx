@@ -12,11 +12,6 @@ function AdminFees() {
   const emptyForm = { studentId: '', month: '', amount: '' };
   const [formData, setFormData] = useState(emptyForm);
 
-  useEffect(() => {
-    fetchFees();
-    fetchStudents();
-  }, []);
-
   const fetchFees = async () => {
     try {
       setLoading(true);
@@ -38,6 +33,11 @@ function AdminFees() {
     }
   };
 
+  useEffect(() => {
+    fetchFees();
+    fetchStudents();
+  }, []);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -56,6 +56,7 @@ function AdminFees() {
   };
 
   const handleMarkPaid = async (id) => {
+    setError('');
     try {
       await markAsPaid(id);
       fetchFees();
@@ -113,6 +114,7 @@ function AdminFees() {
                   type="number"
                   name="amount"
                   className="form-control"
+                  min="0"
                   value={formData.amount}
                   onChange={handleChange}
                   required
@@ -148,7 +150,7 @@ function AdminFees() {
             ) : (
               fees.map((fee) => (
                 <tr key={fee._id}>
-                  <td>{fee.student?.user?.name}</td>
+                  <td>{fee.student?.user?.name || 'Unknown'}</td>
                   <td>{fee.month}</td>
                   <td>₹{fee.amount}</td>
                   <td>

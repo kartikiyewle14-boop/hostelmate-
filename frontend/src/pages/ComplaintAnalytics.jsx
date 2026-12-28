@@ -7,10 +7,6 @@ function ComplaintAnalytics() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -22,6 +18,10 @@ function ComplaintAnalytics() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   if (loading) {
     return <div className="container mt-5"><p>Loading...</p></div>;

@@ -104,13 +104,13 @@ const getQrCode = (req, res) => {
 
 const qrScan = async (req, res) => {
   try {
-    const { code } = req.body;
+    const { code } = req.body || {};
 
     if (!process.env.QR_SECRET) {
       return res.status(500).json({ message: 'QR code is not configured on the server' });
     }
 
-    if (code !== process.env.QR_SECRET) {
+    if (!code || code !== process.env.QR_SECRET) {
       return res.status(400).json({ message: 'Invalid QR code' });
     }
 

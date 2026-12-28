@@ -25,12 +25,6 @@ function Dashboard() {
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
 
-  useEffect(() => {
-    if (user?.role === 'admin') {
-      fetchStats();
-    }
-  }, [user]);
-
   const fetchStats = async () => {
     try {
       const response = await getDashboardStats();
@@ -39,6 +33,12 @@ function Dashboard() {
       setError(err.response?.data?.message || 'Could not load statistics');
     }
   };
+
+  useEffect(() => {
+    if (user?.role === 'admin') {
+      fetchStats();
+    }
+  }, [user]);
 
   const handleSendReminders = async () => {
     if (!window.confirm('Send reminder emails to all students with unpaid fees?')) return;

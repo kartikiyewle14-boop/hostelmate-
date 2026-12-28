@@ -68,7 +68,9 @@ const getComplaintAnalytics = async (req, res) => {
 
     const statusCounts = { pending: 0, 'in-progress': 0, resolved: 0 };
     byStatus.forEach((item) => {
-      statusCounts[item._id] = item.count;
+      if (item._id in statusCounts) {
+        statusCounts[item._id] = item.count;
+      }
     });
 
     const total =

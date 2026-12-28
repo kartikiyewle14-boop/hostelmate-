@@ -9,10 +9,6 @@ function MyRoom() {
   const [error, setError] = useState('');
   const [formData, setFormData] = useState({ phone: '', course: '' });
 
-  useEffect(() => {
-    fetchDetails();
-  }, []);
-
   const fetchDetails = async () => {
     try {
       setLoading(true);
@@ -20,7 +16,6 @@ function MyRoom() {
       setData(response.data);
       setNeedsProfile(false);
     } catch (err) {
-    
       if (err.response?.status === 404) {
         setNeedsProfile(true);
       } else {
@@ -30,6 +25,10 @@ function MyRoom() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchDetails();
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

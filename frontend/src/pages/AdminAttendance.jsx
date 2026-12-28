@@ -7,10 +7,6 @@ function AdminAttendance() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchRecords();
-  }, []);
-
   const fetchRecords = async () => {
     try {
       setLoading(true);
@@ -22,6 +18,10 @@ function AdminAttendance() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchRecords();
+  }, []);
 
   const formatTime = (dateStr) => {
     if (!dateStr) return '-';
@@ -55,7 +55,7 @@ function AdminAttendance() {
             ) : (
               records.map((r) => (
                 <tr key={r._id}>
-                  <td>{r.student?.user?.name}</td>
+                  <td>{r.student?.user?.name || 'Unknown'}</td>
                   <td>{new Date(r.date).toLocaleDateString()}</td>
                   <td>{formatTime(r.checkIn)}</td>
                   <td>{formatTime(r.checkOut)}</td>

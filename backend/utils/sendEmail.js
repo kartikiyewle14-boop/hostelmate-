@@ -1,17 +1,24 @@
 const nodemailer = require('nodemailer');
 
 const sendEmail = async ({ to, subject, text }) => {
+  const { EMAIL_HOST, EMAIL_PORT, EMAIL_USER, EMAIL_PASS, EMAIL_FROM } = process.env;
+  if (!EMAIL_HOST || !EMAIL_PORT || !EMAIL_USER || !EMAIL_PASS || !EMAIL_FROM) {
+    throw new Error('Email service is not configured on the server');
+  }
+
+  const port = Number(EMAIL_PORT);
   const transporter = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST,
-    port: Number(process.env.EMAIL_PORT),
+    host: EMAIL_HOST,
+    port,
+    secure: port === 465,
     auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
+      user: EMAIL_USER,
+      pass: EMAIL_PASS,
     },
   });
 
   const info = await transporter.sendMail({
-    from: process.env.EMAIL_FROM,
+    from: EMAIL_FROM,
     to,
     subject,
     text,

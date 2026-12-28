@@ -3,7 +3,7 @@ const Student = require('../models/Student');
 
 const createComplaint = async (req, res) => {
   try {
-    const { title, description } = req.body;
+    const { title, description } = req.body || {};
 
     const student = await Student.findOne({ user: req.user._id });
     if (!student) {
@@ -56,7 +56,11 @@ const getAllComplaints = async (req, res) => {
 
 const updateComplaintStatus = async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status } = req.body || {};
+
+    if (!status) {
+      return res.status(400).json({ message: 'Status is required' });
+    }
 
     const complaint = await Complaint.findById(req.params.id);
     if (!complaint) {
@@ -68,6 +72,9 @@ const updateComplaintStatus = async (req, res) => {
 
     res.status(200).json(complaint);
   } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid complaint ID' });
+    }
     if (error.name === 'ValidationError') {
       return res.status(400).json({ message: error.message });
     }

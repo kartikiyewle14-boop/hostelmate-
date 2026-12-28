@@ -6,7 +6,11 @@ const Student = require('../models/Student');
 // @route  POST /api/fees
 const createFee = async (req, res) => {
   try {
-    const { studentId, month, amount } = req.body;
+    const { studentId, month, amount } = req.body || {};
+
+    if (!studentId) {
+      return res.status(400).json({ message: 'Student ID is required' });
+    }
 
     const student = await Student.findById(studentId);
     if (!student) {
@@ -16,6 +20,9 @@ const createFee = async (req, res) => {
     const fee = await Fee.create({ student: studentId, month, amount });
     res.status(201).json(fee);
   } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid student ID' });
+    }
     if (error.name === 'ValidationError') {
       return res.status(400).json({ message: error.message });
     }
@@ -65,12 +72,19 @@ const markAsPaid = async (req, res) => {
       return res.status(404).json({ message: 'Fee record not found' });
     }
 
+    if (fee.status === 'paid') {
+      return res.status(400).json({ message: 'Fee is already marked as paid' });
+    }
+
     fee.status = 'paid';
     fee.paidOn = new Date();
     await fee.save();
 
     res.status(200).json(fee);
   } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid fee ID' });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -92,7 +106,7 @@ const downloadReceipt = async (req, res) => {
     }
 
     // Student फक्त स्वतःचं receipt घेऊ शकतो, Admin कोणाचंही
-    const isOwner = fee.student?.user?._id.toString() === req.user._id.toString();
+    const isOwner = fee.student?.user?._id?.toString() === req.user._id.toString();
     if (req.user.role !== 'admin' && !isOwner) {
       return res.status(403).json({ message: 'You cannot access this receipt' });
     }
@@ -102,6 +116,15 @@ const downloadReceipt = async (req, res) => {
     }
 
     const doc = new PDFDocument({ margin: 50 });
+
+    doc.on('error', (err) => {
+      console.error('PDF generation error:', err.message);
+      if (!res.headersSent) {
+        res.status(500).json({ message: 'Could not generate receipt PDF' });
+      } else {
+        res.end();
+      }
+    });
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename=receipt-${fee._id}.pdf`);
@@ -123,7 +146,7 @@ const downloadReceipt = async (req, res) => {
     line('Room', fee.student?.room ? fee.student.room.roomNumber : 'Not allocated');
     line('Fee For', fee.month);
     line('Amount Paid', `Rs. ${fee.amount}`);
-    line('Paid On', new Date(fee.paidOn).toLocaleDateString());
+    line('Paid On', fee.paidOn ? new Date(fee.paidOn).toLocaleDateString() : '-');
     line('Status', 'PAID');
 
     doc.moveDown(2);
@@ -131,6 +154,12 @@ const downloadReceipt = async (req, res) => {
 
     doc.end();
   } catch (error) {
+    if (res.headersSent) {
+      return res.end();
+    }
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid fee ID' });
+    }
     res.status(500).json({ message: error.message });
   }
 };

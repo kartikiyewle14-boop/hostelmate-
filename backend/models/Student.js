@@ -11,10 +11,12 @@ const studentSchema = new mongoose.Schema(
     phone: {
       type: String,
       required: [true, 'Phone number is required'],
+      trim: true,
     },
     course: {
       type: String,
       required: [true, 'Course is required'],
+      trim: true,
     },
     room: {
       type: mongoose.Schema.Types.ObjectId,

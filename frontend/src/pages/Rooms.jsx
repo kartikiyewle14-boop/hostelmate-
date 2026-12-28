@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { getRooms, createRoom, updateRoom, deleteRoom } from '../services/roomService';
 
 function Rooms() {
@@ -9,11 +10,6 @@ function Rooms() {
   const emptyForm = { roomNumber: '', floor: '', type: 'single', capacity: '', monthlyFee: '' };
   const [formData, setFormData] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
-
-  // पान उघडल्याबरोबर rooms ची यादी आणा
-  useEffect(() => {
-    fetchRooms();
-  }, []);
 
   const fetchRooms = async () => {
     try {
@@ -27,6 +23,11 @@ function Rooms() {
     }
   };
 
+  // पान उघडल्याबरोबर rooms ची यादी आणा
+  useEffect(() => {
+    fetchRooms();
+  }, []);
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -35,11 +36,19 @@ function Rooms() {
     e.preventDefault();
     setError('');
 
+    const payload = {
+      ...formData,
+      roomNumber: formData.roomNumber.trim(),
+      floor: Number(formData.floor),
+      capacity: Number(formData.capacity),
+      monthlyFee: Number(formData.monthlyFee),
+    };
+
     try {
       if (editingId) {
-        await updateRoom(editingId, formData);
+        await updateRoom(editingId, payload);
       } else {
-        await createRoom(formData);
+        await createRoom(payload);
       }
       setFormData(emptyForm);
       setEditingId(null);
@@ -50,6 +59,7 @@ function Rooms() {
   };
 
   const handleEdit = (room) => {
+    setError('');
     setFormData({
       roomNumber: room.roomNumber,
       floor: room.floor,
@@ -61,12 +71,14 @@ function Rooms() {
   };
 
   const handleCancelEdit = () => {
+    setError('');
     setFormData(emptyForm);
     setEditingId(null);
   };
 
   const handleDelete = async (id) => {
     if (!window.confirm('Are you sure you want to delete this room?')) return;
+    setError('');
 
     try {
       await deleteRoom(id);
@@ -78,6 +90,7 @@ function Rooms() {
 
   return (
     <div className="container mt-5">
+      <Link to="/dashboard" className="btn btn-link ps-0">&larr; Back to Dashboard</Link>
       <h2 className="mb-4">Room Management</h2>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -106,6 +119,7 @@ function Rooms() {
                   type="number"
                   name="floor"
                   className="form-control"
+                  min="0"
                   value={formData.floor}
                   onChange={handleChange}
                   required
@@ -132,6 +146,7 @@ function Rooms() {
                   type="number"
                   name="capacity"
                   className="form-control"
+                  min="1"
                   value={formData.capacity}
                   onChange={handleChange}
                   required
@@ -144,6 +159,7 @@ function Rooms() {
                   type="number"
                   name="monthlyFee"
                   className="form-control"
+                  min="0"
                   value={formData.monthlyFee}
                   onChange={handleChange}
                   required

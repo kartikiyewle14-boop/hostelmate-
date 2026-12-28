@@ -7,10 +7,6 @@ function AdminComplaints() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchComplaints();
-  }, []);
-
   const fetchComplaints = async () => {
     try {
       setLoading(true);
@@ -23,7 +19,12 @@ function AdminComplaints() {
     }
   };
 
+  useEffect(() => {
+    fetchComplaints();
+  }, []);
+
   const handleStatusChange = async (id, newStatus) => {
+    setError('');
     try {
       await updateComplaintStatus(id, newStatus);
       fetchComplaints();
@@ -61,9 +62,9 @@ function AdminComplaints() {
               complaints.map((c) => (
                 <tr key={c._id}>
                   <td>
-                    {c.student?.user?.name}
+                    {c.student?.user?.name || 'Unknown'}
                     <br />
-                    <small className="text-muted">{c.student?.user?.email}</small>
+                    <small className="text-muted">{c.student?.user?.email || '-'}</small>
                   </td>
                   <td>{c.title}</td>
                   <td>{c.description}</td>

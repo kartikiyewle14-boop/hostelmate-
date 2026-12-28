@@ -1,8 +1,9 @@
 const Student = require('../models/Student');
 const Room = require('../models/Room');
+
 const createProfile = async (req, res) => {
   try {
-    const { phone, course } = req.body;
+    const { phone, course } = req.body || {};
 
     const existingProfile = await Student.findOne({ user: req.user._id });
     if (existingProfile) {
@@ -17,6 +18,9 @@ const createProfile = async (req, res) => {
 
     res.status(201).json(student);
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'Profile already exists' });
+    }
     if (error.name === 'ValidationError') {
       return res.status(400).json({ message: error.message });
     }
@@ -54,7 +58,11 @@ const getAllStudents = async (req, res) => {
 
 const allocateRoom = async (req, res) => {
   try {
-    const { roomId } = req.body;
+    const { roomId } = req.body || {};
+
+    if (!roomId) {
+      return res.status(400).json({ message: 'Room ID is required' });
+    }
 
     const student = await Student.findById(req.params.id);
     if (!student) {
@@ -65,26 +73,56 @@ const allocateRoom = async (req, res) => {
       return res.status(400).json({ message: 'Student already has a room allocated' });
     }
 
-    const room = await Room.findById(roomId);
-    if (!room) {
+    const roomCheck = await Room.findById(roomId);
+    if (!roomCheck) {
       return res.status(404).json({ message: 'Room not found' });
     }
 
-    if (room.occupiedCount >= room.capacity) {
+    if (roomCheck.status === 'maintenance') {
+      return res.status(400).json({ message: 'Room is currently under maintenance' });
+    }
+
+    if (roomCheck.occupiedCount >= roomCheck.capacity) {
       return res.status(400).json({ message: 'Room is full' });
     }
 
-    student.room = room._id;
-    await student.save();
+    const updatedRoom = await Room.findOneAndUpdate(
+      {
+        _id: roomId,
+        status: 'available',
+        $expr: { $lt: ['$occupiedCount', '$capacity'] },
+      },
+      { $inc: { occupiedCount: 1 } },
+      { returnDocument: 'after' }
+    );
 
-    room.occupiedCount += 1;
-    if (room.occupiedCount >= room.capacity) {
-      room.status = 'full';
+    if (!updatedRoom) {
+      return res.status(400).json({ message: 'Room is full or unavailable' });
     }
-    await room.save();
 
-    res.status(200).json({ message: 'Room allocated successfully', student });
+    const updatedStudent = await Student.findOneAndUpdate(
+      { _id: student._id, room: null },
+      { room: updatedRoom._id },
+      { returnDocument: 'after' }
+    );
+
+    if (!updatedStudent) {
+      await Room.findByIdAndUpdate(updatedRoom._id, {
+        $inc: { occupiedCount: -1 },
+        status: 'available',
+      });
+      return res.status(400).json({ message: 'Student already has a room allocated' });
+    }
+
+    if (updatedRoom.occupiedCount >= updatedRoom.capacity) {
+      await Room.findByIdAndUpdate(updatedRoom._id, { status: 'full' });
+    }
+
+    res.status(200).json({ message: 'Room allocated successfully', student: updatedStudent });
   } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid student or room ID' });
+    }
     res.status(500).json({ message: error.message });
   }
 };

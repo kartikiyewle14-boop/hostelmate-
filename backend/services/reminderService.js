@@ -10,7 +10,7 @@ const sendUnpaidReminders = async () => {
   const byEmail = {};
   fees.forEach((fee) => {
     const user = fee.student?.user;
-    if (!user) return;
+    if (!user || !user.email) return;
 
     if (!byEmail[user.email]) {
       byEmail[user.email] = { name: user.name, items: [], total: 0 };

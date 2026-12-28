@@ -11,10 +11,6 @@ function AllocateRooms() {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -27,6 +23,10 @@ function AllocateRooms() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   // ज्या rooms मध्ये जागा शिल्लक आहे तेच दाखवायचे
   const availableRooms = rooms.filter(
@@ -50,7 +50,7 @@ function AllocateRooms() {
     try {
       await allocateRoom(studentId, roomId);
       setMessage('Room allocated successfully');
-      setSelectedRooms({ ...selectedRooms, [studentId]: '' });
+      setSelectedRooms((prev) => ({ ...prev, [studentId]: '' }));
       fetchData();
     } catch (err) {
       setError(err.response?.data?.message || 'Could not allocate room');
@@ -86,9 +86,9 @@ function AllocateRooms() {
               students.map((s) => (
                 <tr key={s._id}>
                   <td>
-                    {s.user?.name}
+                    {s.user?.name || 'Unknown'}
                     <br />
-                    <small className="text-muted">{s.user?.email}</small>
+                    <small className="text-muted">{s.user?.email || '-'}</small>
                   </td>
                   <td>{s.course}</td>
                   <td>

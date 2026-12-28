@@ -10,10 +10,6 @@ function MyComplaints() {
 
   const [formData, setFormData] = useState({ title: '', description: '' });
 
-  useEffect(() => {
-    fetchComplaints();
-  }, []);
-
   const fetchComplaints = async () => {
     try {
       setLoading(true);
@@ -25,6 +21,10 @@ function MyComplaints() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchComplaints();
+  }, []);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });

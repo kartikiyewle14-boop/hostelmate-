@@ -7,10 +7,6 @@ function MyFees() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchFees();
-  }, []);
-
   const fetchFees = async () => {
     try {
       setLoading(true);
@@ -22,6 +18,10 @@ function MyFees() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchFees();
+  }, []);
 
   const handleDownload = async (id) => {
     setError('');
@@ -38,7 +38,19 @@ function MyFees() {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      setError('Could not download receipt');
+      let message = 'Could not download receipt';
+      if (err.response?.data instanceof Blob) {
+        try {
+          const text = await err.response.data.text();
+          const parsed = JSON.parse(text);
+          if (parsed?.message) message = parsed.message;
+        } catch {
+          // keep default message if blob is not JSON
+        }
+      } else if (err.response?.data?.message) {
+        message = err.response.data.message;
+      }
+      setError(message);
     }
   };
 

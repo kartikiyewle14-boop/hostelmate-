@@ -19,7 +19,7 @@ function AdminQR() {
     fetchCode();
   }, []);
 
-  const scanUrl = `${window.location.origin}/scan?code=${code}`;
+  const scanUrl = `${window.location.origin}/scan?code=${encodeURIComponent(code)}`;
 
   return (
     <div className="container mt-5">

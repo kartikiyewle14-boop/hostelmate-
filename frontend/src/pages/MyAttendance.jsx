@@ -8,10 +8,6 @@ function MyAttendance() {
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchRecords();
-  }, []);
-
   const fetchRecords = async () => {
     try {
       setLoading(true);
@@ -23,6 +19,10 @@ function MyAttendance() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchRecords();
+  }, []);
 
   const handleCheckIn = async () => {
     setError('');

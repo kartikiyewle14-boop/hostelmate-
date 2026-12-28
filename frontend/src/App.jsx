@@ -23,18 +23,19 @@ function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/login" element={<Login />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
-      <Route path="/rooms" element={<ProtectedRoute><Rooms /></ProtectedRoute>} />
-      <Route path="/allocate-rooms" element={<ProtectedRoute><AllocateRooms /></ProtectedRoute>} />
-      <Route path="/my-room" element={<ProtectedRoute><MyRoom /></ProtectedRoute>} />
-      <Route path="/my-complaints" element={<ProtectedRoute><MyComplaints /></ProtectedRoute>} />
-      <Route path="/admin-complaints" element={<ProtectedRoute><AdminComplaints /></ProtectedRoute>} />
-      <Route path="/complaint-analytics" element={<ProtectedRoute><ComplaintAnalytics /></ProtectedRoute>} />
-      <Route path="/my-fees" element={<ProtectedRoute><MyFees /></ProtectedRoute>} />
-      <Route path="/admin-fees" element={<ProtectedRoute><AdminFees /></ProtectedRoute>} />
-      <Route path="/my-attendance" element={<ProtectedRoute><MyAttendance /></ProtectedRoute>} />
-      <Route path="/admin-attendance" element={<ProtectedRoute><AdminAttendance /></ProtectedRoute>} />
-      <Route path="/attendance-qr" element={<ProtectedRoute><AdminQR /></ProtectedRoute>} />
-      <Route path="/scan" element={<ProtectedRoute><ScanAttendance /></ProtectedRoute>} />
+      <Route path="/rooms" element={<ProtectedRoute allowedRoles={['admin']}><Rooms /></ProtectedRoute>} />
+      <Route path="/allocate-rooms" element={<ProtectedRoute allowedRoles={['admin']}><AllocateRooms /></ProtectedRoute>} />
+      <Route path="/my-room" element={<ProtectedRoute allowedRoles={['student']}><MyRoom /></ProtectedRoute>} />
+      <Route path="/my-complaints" element={<ProtectedRoute allowedRoles={['student']}><MyComplaints /></ProtectedRoute>} />
+      <Route path="/admin-complaints" element={<ProtectedRoute allowedRoles={['admin']}><AdminComplaints /></ProtectedRoute>} />
+      <Route path="/complaint-analytics" element={<ProtectedRoute allowedRoles={['admin']}><ComplaintAnalytics /></ProtectedRoute>} />
+      <Route path="/my-fees" element={<ProtectedRoute allowedRoles={['student']}><MyFees /></ProtectedRoute>} />
+      <Route path="/admin-fees" element={<ProtectedRoute allowedRoles={['admin']}><AdminFees /></ProtectedRoute>} />
+      <Route path="/my-attendance" element={<ProtectedRoute allowedRoles={['student']}><MyAttendance /></ProtectedRoute>} />
+      <Route path="/admin-attendance" element={<ProtectedRoute allowedRoles={['admin']}><AdminAttendance /></ProtectedRoute>} />
+      <Route path="/attendance-qr" element={<ProtectedRoute allowedRoles={['admin']}><AdminQR /></ProtectedRoute>} />
+      <Route path="/scan" element={<ProtectedRoute allowedRoles={['student']}><ScanAttendance /></ProtectedRoute>} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
 }

@@ -10,6 +10,7 @@ const feeSchema = new mongoose.Schema(
     month: {
       type: String,
       required: [true, 'Month is required'],
+      trim: true,
     },
     amount: {
       type: Number,

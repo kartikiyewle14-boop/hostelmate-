@@ -14,15 +14,38 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const { sendUnpaidReminders } = require('./services/reminderService');
 
 dotenv.config();
-connectDB();
 
 const app = express();
 
-app.use(cors());
+const normalizeOrigin = (url) => (url ? url.trim().replace(/\/+$/, '') : '');
+
+const envOrigins = (process.env.FRONTEND_URL || '')
+  .split(',')
+  .map(normalizeOrigin)
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(
+  new Set(['http://localhost:5173', 'http://127.0.0.1:5173', ...envOrigins])
+);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+  })
+);
 app.use(express.json());
 
 app.get('/', (req, res) => {
   res.send('HostelMate API is running...');
+});
+
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
 });
 
 app.use('/api/auth', authRoutes);
@@ -34,7 +57,30 @@ app.use('/api/attendance', attendanceRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/notifications', notificationRoutes);
 
-// दर महिन्याच्या 1 तारखेला सकाळी 9 वाजता आपोआप reminders
+app.use((req, res) => {
+  res.status(404).json({ message: `Route not found: ${req.originalUrl}` });
+});
+
+app.use((err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({ message: 'Invalid JSON payload' });
+  }
+  if (err.message === 'Not allowed by CORS') {
+    return res.status(403).json({ message: 'CORS error: origin not allowed' });
+  }
+  if (err.name === 'CastError') {
+    return res.status(400).json({ message: 'Invalid ID format' });
+  }
+  if (err.name === 'ValidationError') {
+    return res.status(400).json({ message: err.message });
+  }
+  console.error('Unhandled error:', err.message);
+  return res.status(err.status || 500).json({ message: err.message || 'Internal server error' });
+});
+
 cron.schedule('0 9 1 * *', async () => {
   try {
     const result = await sendUnpaidReminders();
@@ -46,6 +92,19 @@ cron.schedule('0 9 1 * *', async () => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+const startServer = async () => {
+  if (!process.env.MONGO_URI) {
+    console.error('❌ Error: MONGO_URI is not set in environment variables');
+    process.exit(1);
+  }
+  if (!process.env.JWT_SECRET) {
+    console.error('❌ Error: JWT_SECRET is not set in environment variables');
+    process.exit(1);
+  }
+  await connectDB();
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+};
+
+startServer();
